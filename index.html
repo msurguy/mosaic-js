@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QD Mosaic — plotter mosaic builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/src/ui.css" />
+</head>
+<body>
+  <div id="app">
+    <aside class="panel">
+      <header class="masthead">
+        <h1>QD&nbsp;Mosaic</h1>
+        <p class="sub">doodle photomosaics for pen plotters</p>
+      </header>
+
+      <section class="step" id="step-drawings">
+        <h2><span class="no">01</span> Drawings</h2>
+        <button id="catBrowse" class="btn" type="button">Browse categories…</button>
+        <div id="catChips" class="chips"></div>
+        <div class="row">
+          <label for="perCat">default count</label>
+          <input id="perCat" type="number" min="100" max="50000" step="100" value="2000" />
+        </div>
+        <label class="check"><input id="recognizedOnly" type="checkbox" checked /> recognized doodles only</label>
+        <button id="loadBtn" class="btn" disabled>Load drawings</button>
+        <div class="minor">
+          or <label class="filelink" for="binFile">use local .bin files</label>
+          <input id="binFile" type="file" accept=".bin" multiple hidden />
+        </div>
+        <div id="loadStatus" class="status"></div>
+      </section>
+
+      <section class="step" id="step-target">
+        <h2><span class="no">02</span> Target picture</h2>
+        <label id="targetDrop" class="dropzone" for="targetFile">
+          <span id="targetHint">drop an image<br />or click to browse</span>
+          <canvas id="targetThumb" hidden></canvas>
+        </label>
+        <input id="targetFile" type="file" accept="image/*" hidden />
+        <div id="targetAdjust" class="sliders" hidden>
+          <div class="slider-row">
+            <label for="brightness">bright</label>
+            <input id="brightness" type="range" min="-50" max="50" step="1" value="0" />
+            <output id="brightnessVal">0</output>
+          </div>
+          <div class="slider-row">
+            <label for="contrast">contrast</label>
+            <input id="contrast" type="range" min="20" max="300" step="5" value="100" />
+            <output id="contrastVal">1.0</output>
+          </div>
+          <div class="slider-row">
+            <label for="gamma">gamma</label>
+            <input id="gamma" type="range" min="20" max="300" step="5" value="100" />
+            <output id="gammaVal">1.0</output>
+          </div>
+          <button id="adjustReset" class="linkbtn" type="button">reset</button>
+        </div>
+      </section>
+
+      <section class="step" id="step-settings">
+        <h2><span class="no">03</span> Settings</h2>
+        <div class="grid2">
+          <div class="row"><label for="maxTiles">max tiles</label><input id="maxTiles" type="number" min="4" max="10000" value="800" /></div>
+          <div class="row"><label for="reso">match reso</label><input id="reso" type="number" min="2" max="16" value="7" /></div>
+          <div class="row"><label for="minDupe">dupe dist</label><input id="minDupe" type="number" min="0" max="64" value="8" /></div>
+          <div class="row">
+            <label for="quality">quality</label>
+            <select id="quality">
+              <option value="draft">draft</option>
+              <option value="normal" selected>normal</option>
+              <option value="accurate">accurate</option>
+            </select>
+          </div>
+        </div>
+        <div class="checks">
+          <label><input id="doflops" type="checkbox" checked /> allow mirrored tiles</label>
+          <label><input id="dupesOK" type="checkbox" checked /> allow repeats</label>
+          <label><input id="invert" type="checkbox" /> white ink on black</label>
+        </div>
+      </section>
+
+      <section class="step" id="step-build">
+        <h2><span class="no">04</span> Build</h2>
+        <button id="buildBtn" class="btn primary" disabled>Build mosaic</button>
+        <div class="progress" id="progressWrap" hidden>
+          <div class="bar"><div id="progressBar"></div></div>
+          <div id="progressLabel"></div>
+        </div>
+        <div id="buildStatus" class="status"></div>
+      </section>
+
+      <section class="step" id="step-export">
+        <h2><span class="no">05</span> Plot</h2>
+        <div class="grid2">
+          <div class="row">
+            <label for="paper">paper</label>
+            <select id="paper">
+              <option value="a3">A3</option>
+              <option value="a4" selected>A4</option>
+              <option value="a5">A5</option>
+              <option value="letter">Letter</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="orientation">orient</label>
+            <select id="orientation">
+              <option value="auto" selected>auto</option>
+              <option value="portrait">portrait</option>
+              <option value="landscape">landscape</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2" id="customPaper" hidden>
+          <div class="row"><label for="paperW">width mm</label><input id="paperW" type="number" min="20" max="2000" value="210" /></div>
+          <div class="row"><label for="paperH">height mm</label><input id="paperH" type="number" min="20" max="2000" value="297" /></div>
+        </div>
+        <div class="grid2">
+          <div class="row"><label for="marginMM">margin mm</label><input id="marginMM" type="number" min="0" max="100" value="15" /></div>
+          <div class="row">
+            <label for="penLayers">pens</label>
+            <select id="penLayers">
+              <option value="single" selected>1 pen</option>
+              <option value="2">2 · by tone</option>
+              <option value="3">3 · by tone</option>
+              <option value="category">by category</option>
+            </select>
+          </div>
+        </div>
+        <div class="row"><label for="cellsize">preview px</label><input id="cellsize" type="number" min="6" max="100" value="20" /></div>
+        <div id="plotInfo" class="status"></div>
+        <button id="svgBtn" class="btn" disabled>Download SVG</button>
+      </section>
+
+      <footer class="colophon">
+        after <a href="https://github.com/jbum" target="_blank" rel="noreferrer">Jim Bumgardner</a>’s qd_mosaic ·
+        data <a href="https://quickdraw.withgoogle.com/data" target="_blank" rel="noreferrer">Quick, Draw!</a>
+      </footer>
+    </aside>
+
+    <main class="bed" id="bed">
+      <div class="sheet" id="sheet" hidden>
+        <canvas id="preview"></canvas>
+      </div>
+      <div class="empty" id="emptyState">
+        <div class="reticle"></div>
+        <p>pick categories → load drawings →<br />drop a target picture → build</p>
+      </div>
+    </main>
+  </div>
+  <div id="catModal" class="modal" hidden>
+    <div class="modal-frame" role="dialog" aria-modal="true" aria-label="Choose Quick Draw categories">
+      <header class="modal-head">
+        <h2>Categories</h2>
+        <input id="modalSearch" type="search" placeholder="filter 345 categories…" autocomplete="off" />
+        <span id="modalCount" class="minor"></span>
+        <button id="modalDone" class="btn primary" type="button">Done</button>
+      </header>
+      <div id="catGrid" class="cat-grid" role="listbox" aria-multiselectable="true" aria-label="Quick Draw categories"></div>
+      <footer class="modal-foot">
+        <div id="peekHint" class="minor">hover a category to see a dozen of its doodles</div>
+        <div id="catPeek" class="peek" hidden>
+          <canvas id="peekCanvas"></canvas>
+          <div id="peekLabel" class="minor"></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

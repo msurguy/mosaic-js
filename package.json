@@ -1,0 +1,16 @@
+{
+  "name": "mosaic-js",
+  "private": true,
+  "version": "0.1.0",
+  "homepage": "https://msurguy.github.io/mosaic-js/",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}
